@@ -1,0 +1,3050 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="format-detection" content="telephone=yes">
+  <title>政务大厅设施报修 · 交互原型</title>
+  <style>
+    :root {
+      --bg: #F5F7FA;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8FAFC;
+      --surface-hover: #F1F5F9;
+      --border: #E3E8EF;
+      --border-strong: #CBD5E1;
+      --text: #141923;
+      --text-secondary: #4E5969;
+      --text-muted: #5C677A;
+      --accent: #165DFF;
+      --accent-hover: #0E42D2;
+      --accent-soft: #EEF4FF;
+      --accent-border: #BDD3FF;
+
+      --wechat: #07C160;
+      --wechat-soft: #ECFDF3;
+      --wechat-text: #067647;
+
+      --danger: #D92D20;
+      --danger-hover: #B42318;
+      --danger-soft: #FEF3F2;
+      --danger-border: #FECDCA;
+
+      --warn-text: #B54708;
+      --warn-soft: #FFFAEB;
+      --warn-border: #FEDF89;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+
+      --text-h1: 1.375rem;   /* 22px */
+      --text-lg: 1.125rem;   /* 18px */
+      --text-base: 0.9375rem;/* 15px */
+      --text-sm: 0.8125rem;  /* 13px */
+
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--text-base);
+      line-height: 1.55;
+      color: var(--text);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: env(safe-area-inset-bottom, 24px);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: var(--text-base);
+      color: inherit;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* Segmented View Switcher */
+    .view-switcher {
+      display: inline-grid;
+      grid-template-columns: repeat(3, minmax(0, auto));
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .view-tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .view-tab:hover {
+      color: var(--text);
+    }
+
+    .view-tab[aria-selected="true"] {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-count {
+      font-variant-numeric: tabular-nums;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .tab-count.is-urgent {
+      color: var(--danger);
+    }
+
+    /* Main Stage */
+    .stage {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    .stage.stage-wide {
+      max-width: 860px;
+    }
+
+    .view-header {
+      margin-bottom: 20px;
+    }
+
+    .view-header h1 {
+      margin: 0 0 6px;
+      font-size: var(--text-h1);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--text);
+    }
+
+    .view-header p {
+      margin: 0;
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+    }
+
+    /* Primary Surface Sheet */
+    .sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .sheet-section {
+      padding: 20px;
+    }
+
+    .sheet-section + .sheet-section {
+      border-top: 1px solid var(--border);
+    }
+
+    .section-title {
+      margin: 0 0 4px;
+      font-size: var(--text-lg);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .section-desc {
+      margin: 0 0 16px;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Staff Account Bar (View 1) */
+    .account-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      overflow: hidden;
+    }
+
+    .account-bar-main {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .account-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: var(--text-base);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .account-name {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .account-meta {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    .account-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .account-drawer {
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      padding: 16px;
+    }
+
+    /* Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .step-item {
+      padding: 13px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      border-top: 0;
+      border-left: 0;
+      border-right: 0;
+      cursor: default;
+      transition: color 180ms var(--ease), border-color 180ms var(--ease);
+    }
+
+    .step-item.is-clickable {
+      cursor: pointer;
+    }
+
+    .step-item.is-active {
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+      background: var(--surface);
+    }
+
+    .step-item.is-done {
+      color: var(--text);
+    }
+
+    .step-num {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-item.is-active .step-num {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .step-item.is-done .step-num {
+      background: var(--wechat-soft);
+      border-color: var(--wechat);
+      color: var(--wechat-text);
+    }
+
+    /* Controls & Inputs */
+    .seg-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+      margin-bottom: 16px;
+    }
+
+    .seg-option {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: var(--text-base);
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background-color 180ms var(--ease), color 180ms var(--ease), box-shadow 180ms var(--ease);
+    }
+
+    .seg-option[aria-pressed="true"] {
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 10px 12px;
+      font-size: var(--text-base);
+      color: var(--text);
+      outline: none;
+      transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 93, 255, 0.12);
+    }
+
+    .select-compact {
+      padding: 6px 8px;
+      font-size: var(--text-sm);
+    }
+
+    .textarea {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* Location Auto-Filled Display */
+    .location-summary {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+
+    .location-primary {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .location-sub {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    /* Public Area Quick Radio Options */
+    .spot-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .spot-opt {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition: border-color 160ms var(--ease), background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .spot-opt:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .spot-opt[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* 5 Categories Select List */
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .cat-row {
+      appearance: none;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: left;
+      cursor: pointer;
+      width: 100%;
+      transition: background-color 160ms var(--ease);
+    }
+
+    .cat-row:last-child {
+      border-bottom: 0;
+    }
+
+    .cat-row:hover {
+      background: var(--surface-subtle);
+    }
+
+    .cat-row[aria-checked="true"] {
+      background: var(--accent-soft);
+    }
+
+    .cat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--bg);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .cat-row[aria-checked="true"] .cat-icon {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .cat-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cat-name {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .cat-hint {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .cat-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      flex-shrink: 0;
+      position: relative;
+      transition: border-color 160ms var(--ease);
+    }
+
+    .cat-row[aria-checked="true"] .cat-radio {
+      border-color: var(--accent);
+    }
+
+    .cat-row[aria-checked="true"] .cat-radio::after {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    /* Smart Match Bar */
+    .match-bar {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: var(--text-sm);
+      color: var(--text);
+    }
+
+    .match-bar svg {
+      color: var(--accent);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .match-bar strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Key-Value Summary Rows */
+    .kv-list {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 9px 0;
+      font-size: var(--text-sm);
+    }
+
+    .kv-row + .kv-row {
+      border-top: 1px solid var(--border);
+    }
+
+    .kv-key {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .kv-val {
+      color: var(--text);
+      font-weight: 500;
+      text-align: right;
+      word-break: break-word;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 18px;
+      font-size: var(--text-base);
+      font-weight: 600;
+      line-height: 1.3;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 42px;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: var(--text-sm);
+      min-height: 34px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-wechat {
+      background: var(--wechat);
+      color: #FFFFFF;
+    }
+
+    .btn-wechat:hover {
+      background: #06AD56;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-hover);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      font-weight: 500;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      background: var(--surface-hover);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .actions-end {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Post-Submit Receipt */
+    .receipt-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .receipt-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--wechat-soft);
+      color: var(--wechat-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .receipt-head h2 {
+      margin: 0 0 4px;
+      font-size: var(--text-lg);
+      font-weight: 600;
+    }
+
+    .receipt-head p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    .demo-escalate-box {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .demo-escalate-box.is-triggered {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .demo-escalate-text {
+      font-size: var(--text-sm);
+      color: var(--text);
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .demo-escalate-text strong {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--warn-text);
+    }
+
+    .demo-escalate-box.is-triggered .demo-escalate-text strong {
+      color: var(--danger);
+    }
+
+    /* View 2: WeChat Maintenance Stream */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .maintainer-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .maintainer-select-wrap label {
+      font-size: var(--text-sm);
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .openid-note {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .openid-note strong {
+      color: var(--wechat-text);
+      font-weight: 600;
+    }
+
+    .wx-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wx-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .wx-card.is-overdue {
+      border-color: var(--danger-border);
+    }
+
+    .wx-card-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-subtle);
+    }
+
+    .wx-sender {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .wx-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: var(--wechat);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .wx-time {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .wx-time.is-overdue {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .wx-card-body {
+      padding: 16px;
+    }
+
+    .wx-card-title {
+      margin: 0 0 12px;
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .wx-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: var(--text-sm);
+    }
+
+    .wx-row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 10px;
+    }
+
+    .wx-label {
+      color: var(--text-muted);
+    }
+
+    .wx-val {
+      color: var(--text);
+    }
+
+    .wx-trace {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    .wx-card-foot {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wx-inline-panel {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Status Text Indicator (Semantic, No Decorative Badges) */
+    .status-cell {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-pending { color: var(--warn-text); }
+    .status-pending .status-dot { background: #F59E0B; }
+
+    .status-overdue { color: var(--danger); }
+    .status-overdue .status-dot { background: var(--danger); }
+
+    .status-in_progress { color: var(--accent); }
+    .status-in_progress .status-dot { background: var(--accent); }
+
+    .status-done { color: var(--wechat-text); }
+    .status-done .status-dot { background: var(--wechat); }
+
+    /* View 3: Admin Overdue Escalation Banner */
+    .escalation-panel {
+      background: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      border-left: 4px solid var(--danger);
+      border-radius: var(--radius-md);
+      margin-bottom: 22px;
+      overflow: hidden;
+    }
+
+    .escalation-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--danger-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .escalation-title {
+      margin: 0;
+      font-size: var(--text-lg);
+      font-weight: 700;
+      color: var(--danger);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .escalation-item {
+      padding: 16px 18px;
+      background: #FFFFFF;
+    }
+
+    .escalation-item + .escalation-item {
+      border-top: 1px solid var(--danger-border);
+    }
+
+    .escalation-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .escalation-loc {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .escalation-wait {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--danger);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .escalation-desc {
+      margin: 0 0 12px;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+    }
+
+    .phone-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .phone-item {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .phone-item.is-primary {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+    }
+
+    .phone-role {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    .phone-person {
+      font-size: var(--text-base);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .tel-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      transition: border-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .tel-link:hover {
+      text-decoration: none;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .phone-item.is-primary .tel-link {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .phone-item.is-primary .tel-link:hover {
+      background: var(--danger-hover);
+      color: #FFFFFF;
+    }
+
+    .escalation-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .escalation-note {
+      font-size: var(--text-sm);
+      color: var(--wechat-text);
+      font-weight: 500;
+    }
+
+    .calm-bar {
+      background: var(--wechat-soft);
+      border: 1px solid #ABEFC6;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--text-sm);
+      color: var(--wechat-text);
+    }
+
+    /* Underline Sub-Tabs (View 3) */
+    .subtabs {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .subtabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .subtab {
+      appearance: none;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      padding: 10px 2px;
+      font-size: var(--text-base);
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      margin-bottom: -1px;
+      transition: color 160ms var(--ease), border-color 160ms var(--ease);
+    }
+
+    .subtab:hover {
+      color: var(--text);
+    }
+
+    .subtab[aria-selected="true"] {
+      color: var(--accent);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--text-sm);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface-subtle);
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .matrix-table th:first-child,
+    .matrix-table td:first-child {
+      position: sticky;
+      left: 0;
+      background: var(--surface);
+      z-index: 2;
+      min-width: 138px;
+      border-right: 1px solid var(--border);
+    }
+
+    .matrix-table th:first-child {
+      background: var(--surface-subtle);
+      z-index: 3;
+    }
+
+    .matrix-cell {
+      min-width: 128px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .matrix-cell-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .matrix-tag {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      width: 18px;
+      flex-shrink: 0;
+    }
+
+    .ledger-toolbar {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ledger-stats {
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ledger-stats strong {
+      color: var(--text);
+    }
+
+    .inline-add-bar {
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+
+    .inline-add-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr 1fr 1.1fr auto;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: var(--text-base);
+    }
+
+    /* Footer */
+    .footer-bar {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 0 16px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: #141923;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: var(--text-sm);
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+      transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Responsive Adjustments */
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 12px;
+        gap: 10px;
+      }
+
+      .view-switcher {
+        width: 100%;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .view-tab {
+        padding: 7px 6px;
+        font-size: var(--text-sm);
+      }
+
+      .stage {
+        padding: 16px 12px 48px;
+      }
+
+      .sheet-section {
+        padding: 16px;
+      }
+
+      .field-grid,
+      .phone-grid,
+      .inline-add-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .step-item {
+        padding: 11px 6px;
+        gap: 5px;
+      }
+
+      .actions-row {
+        flex-wrap: wrap;
+      }
+
+      .escalation-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .escalation-actions .actions-end {
+        width: 100%;
+        justify-content: stretch;
+      }
+
+      .escalation-actions .actions-end .btn {
+        flex: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </span>
+        <span class="brand-name">大厅设施报修</span>
+      </div>
+      <nav class="view-switcher" role="tablist" aria-label="切换业务视角">
+        <button class="view-tab" role="tab" id="nav-report" data-view="report" aria-selected="true">
+          窗口报修
+        </button>
+        <button class="view-tab" role="tab" id="nav-ops" data-view="ops" aria-selected="false">
+          运维接单 <span class="tab-count" id="nav-ops-count"></span>
+        </button>
+        <button class="view-tab" role="tab" id="nav-admin" data-view="admin" aria-selected="false">
+          管理员兜底 <span class="tab-count is-urgent" id="nav-admin-count"></span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="stage" id="app-stage"></main>
+
+  <footer class="footer-bar">
+    <span>本地交互原型 · 数据保存在当前浏览器，支持离线演示</span>
+    <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-demo">重置演示数据</button>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "hall_repair_demo_state_v1";
+
+      const ZONES = [
+        { id: "1F-A", name: "一楼A区（综合受理）", short: "一楼A区" },
+        { id: "1F-B", name: "一楼B区（商事税务）", short: "一楼B区" },
+        { id: "2F-C", name: "二楼C区（不动产公安）", short: "二楼C区" },
+        { id: "PUB",  name: "大厅公共区（导办/走廊/卫生间）", short: "大厅公共区" }
+      ];
+
+      const PUBLIC_SPOTS = [
+        "一楼导办咨询台",
+        "一楼24小时自助区",
+        "一楼东侧等候区",
+        "二楼等候走廊",
+        "二楼东侧卫生间",
+        "大厅主入口闸机处"
+      ];
+
+      const CATEGORIES = [
+        {
+          id: "pc",
+          name: "电脑/键鼠/窗口外设",
+          hint: "办公电脑、双屏显示器、高拍仪、身份证读卡器、签字板、键鼠",
+          quickNotes: ["设备无反应", "高拍仪无法拍照", "读卡器无法识别", "双屏黑屏闪烁", "影响群众办件"],
+          icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>'
+        },
+        {
+          id: "printer",
+          name: "打印机/耗材",
+          hint: "激光打印机卡纸、针式打印机、更换硒鼓碳粉、出纸模糊、缺耗材",
+          quickNotes: ["频繁卡纸", "硒鼓碳粉耗尽", "打印字迹模糊", "联机无法打印", "缺专用证照纸"],
+          icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
+        },
+        {
+          id: "kiosk",
+          name: "自助机/叫号屏",
+          hint: "排队取号机、窗口LED叫号屏、综合显示屏、政务与税务自助终端",
+          quickNotes: ["窗口叫号屏黑屏", "取号机不出纸", "叫号语音无声音", "自助机触屏失灵", "显示屏内容卡死"],
+          icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="9" y1="6" x2="15" y2="6"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>'
+        },
+        {
+          id: "facility",
+          name: "灯光/空调/物业设施",
+          hint: "照明灯具、中央空调冷热/滴水、桌椅门锁、工位插座跳闸、卫生间水电",
+          quickNotes: ["顶灯闪烁或不亮", "空调滴水/不制冷", "工位插座断电", "桌椅/柜锁松动", "洗手间水龙头渗水"],
+          icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>'
+        },
+        {
+          id: "misc",
+          name: "其他说不清的杂项兜底",
+          hint: "不清楚故障归属、现场异响异味、临时应急问题，由值班统筹直接兜底",
+          quickNotes: ["不清楚故障归属", "现场有异响/异味", "需值班人员到场判断", "临时突发应急"],
+          icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+        }
+      ];
+
+      const MAINTAINERS = [
+        { id: "m1", name: "陈志强", role: "桌面信息运维", phone: "13800138101", openId: "oWx9k_ChenZhiQiang_01" },
+        { id: "m2", name: "周明辉", role: "打印与终端运维", phone: "13800138102", openId: "oWx9k_ZhouMingHui_02" },
+        { id: "m3", name: "刘建国", role: "弱电与叫号运维", phone: "13800138103", openId: "oWx9k_LiuJianGuo_03" },
+        { id: "m4", name: "王海峰", role: "物业工程班长", phone: "13800138104", openId: "oWx9k_WangHaiFeng_04" },
+        { id: "m5", name: "赵晓敏", role: "大厅值班总协调", phone: "13800138105", openId: "oWx9k_ZhaoXiaoMin_05" }
+      ];
+
+      function createDefaultState() {
+        const now = Date.now();
+        return {
+          currentStaffId: "s1",
+          staffList: [
+            { id: "s1", name: "林慧姿", zoneId: "1F-A", windowNo: "A08号窗口", phone: "13922001108" },
+            { id: "s2", name: "张伟杰", zoneId: "1F-B", windowNo: "B12号窗口", phone: "13922001112" },
+            { id: "s3", name: "陈嘉怡", zoneId: "2F-C", windowNo: "C05号窗口", phone: "13922001205" },
+            { id: "s4", name: "李思远", zoneId: "1F-A", windowNo: "A03号窗口", phone: "13922001103" }
+          ],
+          matrix: {
+            "1F-A": {
+              pc:       { primaryId: "m1", backupId: "m3" },
+              printer:  { primaryId: "m2", backupId: "m1" },
+              kiosk:    { primaryId: "m3", backupId: "m2" },
+              facility: { primaryId: "m4", backupId: "m5" },
+              misc:     { primaryId: "m5", backupId: "m4" }
+            },
+            "1F-B": {
+              pc:       { primaryId: "m1", backupId: "m2" },
+              printer:  { primaryId: "m2", backupId: "m1" },
+              kiosk:    { primaryId: "m2", backupId: "m3" },
+              facility: { primaryId: "m4", backupId: "m5" },
+              misc:     { primaryId: "m5", backupId: "m1" }
+            },
+            "2F-C": {
+              pc:       { primaryId: "m3", backupId: "m1" },
+              printer:  { primaryId: "m2", backupId: "m3" },
+              kiosk:    { primaryId: "m3", backupId: "m2" },
+              facility: { primaryId: "m4", backupId: "m5" },
+              misc:     { primaryId: "m5", backupId: "m3" }
+            },
+            "PUB": {
+              pc:       { primaryId: "m1", backupId: "m5" },
+              printer:  { primaryId: "m2", backupId: "m5" },
+              kiosk:    { primaryId: "m3", backupId: "m2" },
+              facility: { primaryId: "m4", backupId: "m5" },
+              misc:     { primaryId: "m5", backupId: "m4" }
+            }
+          },
+          ticketSeq: 5,
+          tickets: [
+            {
+              id: "BX-1216-001",
+              createdAt: now - 13 * 60 * 1000,
+              waitOverrideMins: 13,
+              status: "pending",
+              urgent: true,
+              zoneId: "2F-C",
+              spot: "C05号窗口",
+              categoryId: "kiosk",
+              description: "窗口上方叫号LED屏黑屏，办事群众看不到当前叫号进度。",
+              reporterName: "陈嘉怡",
+              reporterPhone: "13922001205",
+              assigneeId: "m3",
+              backupId: "m2",
+              phoneLoggedAt: null,
+              completedNote: "",
+              logs: ["已按「二楼C区 × 自助机/叫号屏」通过微信服务号推送给刘建国"]
+            },
+            {
+              id: "BX-1216-002",
+              createdAt: now - 2 * 60 * 1000,
+              waitOverrideMins: null,
+              status: "pending",
+              urgent: false,
+              zoneId: "1F-B",
+              spot: "B12号窗口",
+              categoryId: "printer",
+              description: "激光打印机连续卡纸，营业执照正副本无法正常出纸。",
+              reporterName: "张伟杰",
+              reporterPhone: "13922001112",
+              assigneeId: "m2",
+              backupId: "m1",
+              phoneLoggedAt: null,
+              completedNote: "",
+              logs: ["已按「一楼B区 × 打印机/耗材」通过微信服务号推送给周明辉"]
+            },
+            {
+              id: "BX-1216-003",
+              createdAt: now - 21 * 60 * 1000,
+              waitOverrideMins: null,
+              status: "in_progress",
+              urgent: false,
+              zoneId: "1F-A",
+              spot: "A03号窗口",
+              categoryId: "pc",
+              description: "身份证读卡器偶发无反应，重启电脑后仍无法读证。",
+              reporterName: "李思远",
+              reporterPhone: "13922001103",
+              assigneeId: "m1",
+              backupId: "m3",
+              phoneLoggedAt: null,
+              completedNote: "",
+              logs: [
+                "已按「一楼A区 × 电脑/键鼠/窗口外设」推送给陈志强",
+                "陈志强已微信接单，正携带备用读卡器前往 A03号窗口"
+              ]
+            },
+            {
+              id: "BX-1216-004",
+              createdAt: now - 68 * 60 * 1000,
+              waitOverrideMins: null,
+              status: "done",
+              urgent: false,
+              zoneId: "PUB",
+              spot: "一楼东侧等候区",
+              categoryId: "facility",
+              description: "等候区东侧第三排吸顶灯频繁闪烁。",
+              reporterName: "林慧姿",
+              reporterPhone: "13922001108",
+              assigneeId: "m4",
+              backupId: "m5",
+              phoneLoggedAt: null,
+              completedNote: "已更换LED驱动电源，照明恢复正常",
+              logs: [
+                "已按「大厅公共区 × 灯光/空调/物业设施」推送给王海峰",
+                "王海峰已完工：已更换LED驱动电源，照明恢复正常"
+              ]
+            }
+          ]
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.tickets) || !parsed.matrix) {
+            return createDefaultState();
+          }
+          return parsed;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      // Ephemeral UI state
+      const ui = {
+        view: "report", // report | ops | admin
+        accountDrawerOpen: false,
+        accountMode: "switch", // switch | bind
+        reportStep: 1, // 1 | 2 | 3 | 4 (submitted receipt)
+        locationType: "window", // window | public
+        customWindowNo: "",
+        publicSpot: PUBLIC_SPOTS[0],
+        publicSpotCustom: "",
+        selectedCatId: "pc",
+        description: "",
+        urgent: false,
+        lastSubmittedId: null,
+
+        opsMaintainerId: "all",
+        opsFilter: "active", // active | done
+        opsTransferTicketId: null,
+        opsCompleteTicketId: null,
+
+        adminTab: "ledger", // ledger | matrix | staff
+        adminLedgerFilter: "all",
+        adminReassignTicketId: null
+      };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore private mode storage quota error
+        }
+      }
+
+      // Helpers
+      function esc(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function getZone(id) {
+        return ZONES.find(z => z.id === id) || ZONES[0];
+      }
+
+      function getCategory(id) {
+        return CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+      }
+
+      function getMaintainer(id) {
+        return MAINTAINERS.find(m => m.id === id) || MAINTAINERS[0];
+      }
+
+      function getCurrentStaff() {
+        return state.staffList.find(s => s.id === state.currentStaffId) || state.staffList[0];
+      }
+
+      function getRule(zoneId, catId) {
+        const z = state.matrix[zoneId] || state.matrix["PUB"];
+        return z[catId] || { primaryId: "m5", backupId: "m4" };
+      }
+
+      function getElapsedMinutes(ticket) {
+        if (typeof ticket.waitOverrideMins === "number") {
+          return ticket.waitOverrideMins;
+        }
+        return Math.max(0, Math.floor((Date.now() - ticket.createdAt) / 60000));
+      }
+
+      function isOverdue(ticket) {
+        return ticket.status === "pending" && getElapsedMinutes(ticket) >= 10;
+      }
+
+      function formatPhone(phone) {
+        const clean = String(phone || "").replace(/\D/g, "");
+        if (clean.length === 11) {
+          return clean.slice(0, 3) + "-" + clean.slice(3, 7) + "-" + clean.slice(7);
+        }
+        return phone || "";
+      }
+
+      function formatClock(ts) {
+        const d = new Date(ts);
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return hh + ":" + mm;
+      }
+
+      function formatRelative(ticket) {
+        const mins = getElapsedMinutes(ticket);
+        if (isOverdue(ticket)) {
+          return "已超时 " + mins + " 分钟";
+        }
+        if (mins < 1) return "刚刚";
+        if (mins < 60) return mins + " 分钟前";
+        const hrs = Math.floor(mins / 60);
+        return hrs + " 小时前";
+      }
+
+      function statusMarkup(ticket) {
+        if (isOverdue(ticket)) {
+          return '<span class="status-cell status-overdue"><span class="status-dot"></span>超时未响应</span>';
+        }
+        if (ticket.status === "pending") {
+          return '<span class="status-cell status-pending"><span class="status-dot"></span>待接单</span>';
+        }
+        if (ticket.status === "in_progress") {
+          return '<span class="status-cell status-in_progress"><span class="status-dot"></span>处理中</span>';
+        }
+        return '<span class="status-cell status-done"><span class="status-dot"></span>已完工</span>';
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      function getActiveReportZoneId() {
+        if (ui.locationType === "public") return "PUB";
+        return getCurrentStaff().zoneId;
+      }
+
+      function getActiveReportSpot() {
+        if (ui.locationType === "public") {
+          return (ui.publicSpotCustom || "").trim() || ui.publicSpot;
+        }
+        const staff = getCurrentStaff();
+        return (ui.customWindowNo || "").trim() || staff.windowNo;
+      }
+
+      function updateNavBadges() {
+        const activeOps = state.tickets.filter(t => t.status === "pending" || t.status === "in_progress").length;
+        const overdueCount = state.tickets.filter(isOverdue).length;
+
+        document.getElementById("nav-ops-count").textContent = activeOps > 0 ? String(activeOps) : "";
+        document.getElementById("nav-admin-count").textContent = overdueCount > 0 ? String(overdueCount) : "";
+
+        document.querySelectorAll(".view-tab").forEach(btn => {
+          btn.setAttribute("aria-selected", btn.dataset.view === ui.view ? "true" : "false");
+        });
+
+        const stage = document.getElementById("app-stage");
+        stage.classList.toggle("stage-wide", ui.view === "admin");
+      }
+
+      // =========================
+      // VIEW 1: 窗口报修（分步填报）
+      // =========================
+      function renderReportView() {
+        const staff = getCurrentStaff();
+        const staffZone = getZone(staff.zoneId);
+        const activeZoneId = getActiveReportZoneId();
+        const activeZone = getZone(activeZoneId);
+        const activeSpot = getActiveReportSpot();
+        const activeCat = getCategory(ui.selectedCatId);
+        const rule = getRule(activeZoneId, ui.selectedCatId);
+        const primaryM = getMaintainer(rule.primaryId);
+        const backupM = getMaintainer(rule.backupId);
+
+        let accountDrawerHtml = "";
+        if (ui.accountDrawerOpen) {
+          if (ui.accountMode === "switch") {
+            accountDrawerHtml = `
+              <div class="account-drawer">
+                <div class="field">
+                  <label for="switch-staff-select">选择已绑定窗口工作人员账号（选中后自动带出分区和窗口号）</label>
+                  <select id="switch-staff-select" class="select">
+                    ${state.staffList.map(s => `
+                      <option value="${esc(s.id)}" ${s.id === staff.id ? "selected" : ""}>
+                        ${esc(s.name)} · ${esc(getZone(s.zoneId).short)} · ${esc(s.windowNo)}
+                      </option>
+                    `).join("")}
+                  </select>
+                </div>
+                <div class="actions-end">
+                  <button type="button" class="btn btn-outline btn-sm" data-action="open-bind-form">修改或绑定新账号</button>
+                  <button type="button" class="btn btn-primary btn-sm" data-action="close-account-drawer">完成</button>
+                </div>
+              </div>
+            `;
+          } else {
+            accountDrawerHtml = `
+              <div class="account-drawer">
+                <form id="bind-staff-form">
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="bind-name">工作人员姓名</label>
+                      <input id="bind-name" class="input" type="text" required placeholder="例如：林慧姿" value="${esc(staff.name)}">
+                    </div>
+                    <div class="field">
+                      <label for="bind-phone">联系电话</label>
+                      <input id="bind-phone" class="input num" type="tel" required placeholder="例如：13922001108" value="${esc(staff.phone)}">
+                    </div>
+                  </div>
+                  <div class="field-grid">
+                    <div class="field">
+                      <label for="bind-zone">所属大厅分区</label>
+                      <select id="bind-zone" class="select">
+                        ${ZONES.filter(z => z.id !== "PUB").map(z => `
+                          <option value="${esc(z.id)}" ${z.id === staff.zoneId ? "selected" : ""}>${esc(z.name)}</option>
+                        `).join("")}
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="bind-window">所在窗口号</label>
+                      <input id="bind-window" class="input" type="text" required placeholder="例如：A08号窗口" value="${esc(staff.windowNo)}">
+                    </div>
+                  </div>
+                  <div class="actions-row" style="margin-top: 12px;">
+                    <button type="button" class="btn btn-ghost btn-sm" data-action="cancel-bind-form">返回</button>
+                    <div class="actions-end">
+                      <button type="button" class="btn btn-outline btn-sm" data-action="save-as-new-staff">存为新账号</button>
+                      <button type="submit" class="btn btn-primary btn-sm">保存绑定信息</button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            `;
+          }
+        }
+
+        let stepContentHtml = "";
+        if (ui.reportStep === 1) {
+          stepContentHtml = `
+            <div class="sheet-section">
+              <h2 class="section-title">确认故障发生位置</h2>
+              <p class="section-desc">默认带出当前账号绑定的分区与窗口号，公共区域故障可直接切换。</p>
+
+              <div class="seg-control" role="group" aria-label="选择报修位置模式">
+                <button type="button" class="seg-option" data-action="set-loc-type" data-value="window" aria-pressed="${ui.locationType === "window"}">
+                  我的绑定窗口
+                </button>
+                <button type="button" class="seg-option" data-action="set-loc-type" data-value="public" aria-pressed="${ui.locationType === "public"}">
+                  大厅公共区
+                </button>
+              </div>
+
+              ${ui.locationType === "window" ? `
+                <div class="location-summary">
+                  <div class="location-primary">${esc(staffZone.name)} · ${esc(activeSpot)}</div>
+                  <div class="location-sub">自动关联账号：${esc(staff.name)}（<span class="num">${esc(formatPhone(staff.phone))}</span>）</div>
+                </div>
+                <div class="field">
+                  <label for="temp-window-input">如替相邻窗口代报，可临时填写具体窗口号（选填）</label>
+                  <input id="temp-window-input" class="input" type="text" placeholder="留空则默认使用 ${esc(staff.windowNo)}" value="${esc(ui.customWindowNo)}">
+                </div>
+              ` : `
+                <div class="location-summary">
+                  <div class="location-primary">${esc(getZone("PUB").name)}</div>
+                  <div class="location-sub">请选择或输入公共区域具体点位，方便维护人快速到场。</div>
+                </div>
+                <div class="spot-list" role="group" aria-label="公共区常见点位">
+                  ${PUBLIC_SPOTS.map(sp => `
+                    <button type="button" class="spot-opt" data-action="pick-public-spot" data-spot="${esc(sp)}" aria-pressed="${!ui.publicSpotCustom && ui.publicSpot === sp}">
+                      ${esc(sp)}
+                    </button>
+                  `).join("")}
+                </div>
+                <div class="field">
+                  <label for="public-spot-input">补充具体点位（选填）</label>
+                  <input id="public-spot-input" class="input" type="text" placeholder="例如：一楼西侧扶梯口饮水机旁" value="${esc(ui.publicSpotCustom)}">
+                </div>
+              `}
+
+              <div class="actions-end" style="margin-top: 20px;">
+                <button type="button" class="btn btn-primary" data-action="go-step" data-step="2">下一步：选择故障类型</button>
+              </div>
+            </div>
+          `;
+        } else if (ui.reportStep === 2) {
+          stepContentHtml = `
+            <div class="sheet-section">
+              <h2 class="section-title">选择故障归口</h2>
+              <p class="section-desc">按 5 大类归口分类，不清楚归属直接选最后一项由值班总协调兜底。</p>
+
+              <div class="cat-list" role="radiogroup" aria-label="故障大类">
+                ${CATEGORIES.map(c => `
+                  <button type="button" class="cat-row" role="radio" aria-checked="${ui.selectedCatId === c.id}" data-action="pick-cat" data-cat="${esc(c.id)}">
+                    <span class="cat-icon" aria-hidden="true">${c.icon}</span>
+                    <span class="cat-body">
+                      <div class="cat-name">${esc(c.name)}</div>
+                      <div class="cat-hint">${esc(c.hint)}</div>
+                    </span>
+                    <span class="cat-radio" aria-hidden="true"></span>
+                  </button>
+                `).join("")}
+              </div>
+
+              <div class="match-bar">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <div>
+                  已按「${esc(activeZone.short)} × ${esc(activeCat.name)}」自动匹配维护人：
+                  <strong>${esc(primaryM.name)}</strong>（${esc(primaryM.role)}），备选兜底：${esc(backupM.name)}。
+                </div>
+              </div>
+
+              <div class="actions-row">
+                <button type="button" class="btn btn-ghost" data-action="go-step" data-step="1">上一步</button>
+                <button type="button" class="btn btn-primary" data-action="go-step" data-step="3">下一步：补充描述</button>
+              </div>
+            </div>
+          `;
+        } else if (ui.reportStep === 3) {
+          stepContentHtml = `
+            <div class="sheet-section">
+              <h2 class="section-title">补充现象并提交派单</h2>
+              <p class="section-desc">提交后将通过微信服务号定向推送给对应维护人，不发公共群、不打扰群众。</p>
+
+              <div class="kv-list">
+                <div class="kv-row">
+                  <span class="kv-key">报修位置</span>
+                  <span class="kv-val">${esc(activeZone.short)} · ${esc(activeSpot)}</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">故障归口</span>
+                  <span class="kv-val">${esc(activeCat.name)}</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">自动派单给</span>
+                  <span class="kv-val">${esc(primaryM.name)}（备选：${esc(backupM.name)}）</span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>点选常见现象（可多选累加）</label>
+                <div class="spot-list">
+                  ${activeCat.quickNotes.map(note => `
+                    <button type="button" class="spot-opt" data-action="append-note" data-note="${esc(note)}" aria-pressed="${ui.description.includes(note)}">
+                      ${esc(note)}
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="desc-textarea">故障具体描述</label>
+                <textarea id="desc-textarea" class="textarea" placeholder="简单写明现场现象，例如：高拍仪指示灯亮但系统检测不到设备">${esc(ui.description)}</textarea>
+              </div>
+
+              <div class="field">
+                <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color: var(--text);">
+                  <input type="checkbox" id="urgent-checkbox" ${ui.urgent ? "checked" : ""} style="width:16px; height:16px; accent-color: var(--danger);">
+                  <span>当前正影响办事群众业务办理，标记为紧急优先处理</span>
+                </label>
+              </div>
+
+              <div class="actions-row">
+                <button type="button" class="btn btn-ghost" data-action="go-step" data-step="2">上一步</button>
+                <button type="button" class="btn btn-primary" data-action="submit-ticket">提交报修并推送维护人</button>
+              </div>
+            </div>
+          `;
+        } else {
+          const ticket = state.tickets.find(t => t.id === ui.lastSubmittedId) || state.tickets[0];
+          const tZone = getZone(ticket.zoneId);
+          const tCat = getCategory(ticket.categoryId);
+          const tMaint = getMaintainer(ticket.assigneeId);
+          const tBackup = getMaintainer(ticket.backupId);
+          const triggered = isOverdue(ticket);
+
+          stepContentHtml = `
+            <div class="sheet-section">
+              <div class="receipt-head">
+                <span class="receipt-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <div>
+                  <h2>报修已提交并定向推送</h2>
+                  <p>微信服务号已按 OpenID 精准通知 ${esc(tMaint.name)}，超时 10 分钟未接单将自动升级至管理员电话督办。</p>
+                </div>
+              </div>
+
+              <div class="kv-list">
+                <div class="kv-row">
+                  <span class="kv-key">工单编号</span>
+                  <span class="kv-val num">${esc(ticket.id)}</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">报修位置</span>
+                  <span class="kv-val">${esc(tZone.short)} · ${esc(ticket.spot)}</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">故障归口</span>
+                  <span class="kv-val">${esc(tCat.name)}</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">定点推送维护人</span>
+                  <span class="kv-val">${esc(tMaint.name)}（备选：${esc(tBackup.name)}）</span>
+                </div>
+                <div class="kv-row">
+                  <span class="kv-key">当前状态</span>
+                  <span class="kv-val">${statusMarkup(ticket)}</span>
+                </div>
+              </div>
+
+              <div class="demo-escalate-box ${triggered ? "is-triggered" : ""}">
+                <div class="demo-escalate-text">
+                  ${triggered
+                    ? `<strong>已触发 10 分钟无人响应预警</strong>管理员端顶部已置顶电话督办卡片，可直接联系 ${esc(tMaint.name)} 或备选人 ${esc(tBackup.name)}。`
+                    : `<strong>演示快捷操作：验证超时兜底机制</strong>点击右侧按钮模拟 10 分钟无人接单，观察管理员端如何立即电话督办或改派。`
+                  }
+                </div>
+                ${triggered
+                  ? `<button type="button" class="btn btn-danger btn-sm" data-action="jump-admin">前往管理员督办视角</button>`
+                  : `<button type="button" class="btn btn-danger btn-sm" data-action="simulate-timeout" data-id="${esc(ticket.id)}">模拟 10 分钟无人响应</button>`
+                }
+              </div>
+
+              <div class="actions-row">
+                <button type="button" class="btn btn-outline btn-sm" data-action="new-report">继续填报下一单</button>
+                <button type="button" class="btn btn-wechat btn-sm" data-action="jump-ops" data-maintainer="${esc(ticket.assigneeId)}">去运维视角看微信推送</button>
+              </div>
+            </div>
+          `;
+        }
+
+        const stepperHtml = ui.reportStep <= 3 ? `
+          <div class="stepper" role="list">
+            ${[
+              { n: 1, label: "确认位置" },
+              { n: 2, label: "选择故障" },
+              { n: 3, label: "描述提交" }
+            ].map(s => {
+              const isActive = ui.reportStep === s.n;
+              const isDone = ui.reportStep > s.n;
+              return `
+                <button type="button"
+                  class="step-item ${isActive ? "is-active" : ""} ${isDone ? "is-done is-clickable" : ""}"
+                  ${isDone ? `data-action="go-step" data-step="${s.n}"` : "disabled"}
+                  aria-current="${isActive ? "step" : "false"}">
+                  <span class="step-num">${isDone ? "✓" : s.n}</span>
+                  <span>${s.label}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        ` : "";
+
+        return `
+          <div class="view-header">
+            <h1>窗口快捷报修</h1>
+            <p>绑定一次窗口账号即可自动带出位置，3 步完成填报并按分区精准派单。</p>
+          </div>
+
+          <section class="account-bar" aria-label="当前窗口工作人员账号">
+            <div class="account-bar-main">
+              <div class="account-info">
+                <span class="avatar" aria-hidden="true">${esc(staff.name.slice(-1))}</span>
+                <div>
+                  <div class="account-name">${esc(staff.name)}</div>
+                  <div class="account-meta">${esc(staffZone.short)} · ${esc(staff.windowNo)}</div>
+                </div>
+              </div>
+              <div class="account-controls">
+                <button type="button" class="btn btn-outline btn-sm" data-action="toggle-account-switch">
+                  ${ui.accountDrawerOpen && ui.accountMode === "switch" ? "收起" : "切换账号"}
+                </button>
+                <button type="button" class="btn btn-ghost btn-sm" data-action="open-bind-form">
+                  修改/绑定
+                </button>
+              </div>
+            </div>
+            ${accountDrawerHtml}
+          </section>
+
+          <section class="sheet">
+            ${stepperHtml}
+            ${stepContentHtml}
+          </section>
+        `;
+      }
+
+      // =========================
+      // VIEW 2: 运维接单（微信提醒）
+      // =========================
+      function renderOpsView() {
+        const selectedM = ui.opsMaintainerId === "all" ? null : getMaintainer(ui.opsMaintainerId);
+
+        let list = state.tickets.filter(t => {
+          if (selectedM && t.assigneeId !== selectedM.id) return false;
+          if (ui.opsFilter === "active") return t.status === "pending" || t.status === "in_progress";
+          return t.status === "done";
+        });
+
+        // Sort overdue first, then newest
+        list = list.slice().sort((a, b) => {
+          const ao = isOverdue(a) ? 1 : 0;
+          const bo = isOverdue(b) ? 1 : 0;
+          if (ao !== bo) return bo - ao;
+          return b.createdAt - a.createdAt;
+        });
+
+        const activeCount = state.tickets.filter(t => (!selectedM || t.assigneeId === selectedM.id) && t.status !== "done").length;
+        const doneCount = state.tickets.filter(t => (!selectedM || t.assigneeId === selectedM.id) && t.status === "done").length;
+
+        return `
+          <div class="view-header">
+            <h1>运维微信服务号提醒</h1>
+            <p>按维护人 OpenID 点对点推送工单卡片，不建大群、不打扰办事群众。</p>
+          </div>
+
+          <div class="filter-strip">
+            <div class="maintainer-select-wrap">
+              <label for="ops-maintainer-select">当前接收人</label>
+              <select id="ops-maintainer-select" class="select select-compact">
+                <option value="all" ${ui.opsMaintainerId === "all" ? "selected" : ""}>全部维护人（查看全部推送）</option>
+                ${MAINTAINERS.map(m => {
+                  const cnt = state.tickets.filter(t => t.assigneeId === m.id && t.status !== "done").length;
+                  return `<option value="${esc(m.id)}" ${ui.opsMaintainerId === m.id ? "selected" : ""}>${esc(m.name)} · ${esc(m.role)}${cnt > 0 ? "（" + cnt + "单待办）" : ""}</option>`;
+                }).join("")}
+              </select>
+            </div>
+            <div class="seg-control" style="margin-bottom:0; width: 176px;">
+              <button type="button" class="seg-option" style="padding:6px 10px; font-size: var(--text-sm);" data-action="set-ops-filter" data-value="active" aria-pressed="${ui.opsFilter === "active"}">
+                待处理 <span class="num">${activeCount}</span>
+              </button>
+              <button type="button" class="seg-option" style="padding:6px 10px; font-size: var(--text-sm);" data-action="set-ops-filter" data-value="done" aria-pressed="${ui.opsFilter === "done"}">
+                已完工 <span class="num">${doneCount}</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="openid-note">
+            <span>
+              <strong>微信服务号定向推送</strong> ·
+              ${selectedM
+                ? `当前模拟 ${esc(selectedM.name)} 手机端（OpenID：<span class="num">${esc(selectedM.openId)}</span>）`
+                : "每张工单仅下发给指定维护人的微信 OpenID"
+              }
+            </span>
+          </div>
+
+          <div class="wx-feed">
+            ${list.length === 0 ? `
+              <div class="sheet">
+                <div class="empty-state">当前筛选条件下暂无工单推送。</div>
+              </div>
+            ` : list.map(t => renderWxCard(t)).join("")}
+          </div>
+        `;
+      }
+
+      function renderWxCard(t) {
+        const zone = getZone(t.zoneId);
+        const cat = getCategory(t.categoryId);
+        const assignee = getMaintainer(t.assigneeId);
+        const overdue = isOverdue(t);
+        const showTransfer = ui.opsTransferTicketId === t.id;
+        const showComplete = ui.opsCompleteTicketId === t.id;
+        const latestLog = t.logs && t.logs.length ? t.logs[t.logs.length - 1] : "";
+
+        return `
+          <article class="wx-card ${overdue ? "is-overdue" : ""}">
+            <div class="wx-card-head">
+              <div class="wx-sender">
+                <span class="wx-dot" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </span>
+                <span>大厅报修服务号</span>
+              </div>
+              <span class="wx-time ${overdue ? "is-overdue" : ""}">${esc(formatRelative(t))}</span>
+            </div>
+
+            <div class="wx-card-body">
+              <h2 class="wx-card-title">${t.urgent ? "【影响办件·紧急】" : ""}${esc(zone.short)} ${esc(t.spot)} · ${esc(cat.name)}</h2>
+              <div class="wx-rows">
+                <div class="wx-row">
+                  <span class="wx-label">工单编号</span>
+                  <span class="wx-val num">${esc(t.id)}</span>
+                </div>
+                <div class="wx-row">
+                  <span class="wx-label">报修位置</span>
+                  <span class="wx-val">${esc(zone.name)} · ${esc(t.spot)}</span>
+                </div>
+                <div class="wx-row">
+                  <span class="wx-label">故障现象</span>
+                  <span class="wx-val">${esc(t.description)}</span>
+                </div>
+                <div class="wx-row">
+                  <span class="wx-label">报修人员</span>
+                  <span class="wx-val">${esc(t.reporterName)}（<a class="num" href="tel:${esc(t.reporterPhone)}">${esc(formatPhone(t.reporterPhone))}</a>）</span>
+                </div>
+                <div class="wx-row">
+                  <span class="wx-label">定点接收</span>
+                  <span class="wx-val">${esc(assignee.name)} · <span class="num">${esc(assignee.openId)}</span></span>
+                </div>
+                ${t.completedNote ? `
+                  <div class="wx-row">
+                    <span class="wx-label">完工说明</span>
+                    <span class="wx-val">${esc(t.completedNote)}</span>
+                  </div>
+                ` : ""}
+              </div>
+              ${latestLog ? `<div class="wx-trace">最新动态：${esc(latestLog)}</div>` : ""}
+            </div>
+
+            ${t.status !== "done" ? `
+              <div class="wx-card-foot">
+                ${statusMarkup(t)}
+                <div class="actions-end">
+                  <button type="button" class="btn btn-outline btn-sm" data-action="toggle-transfer" data-id="${esc(t.id)}">
+                    ${showTransfer ? "取消转单" : "转给同事"}
+                  </button>
+                  ${t.status === "pending" ? `
+                    <button type="button" class="btn btn-wechat btn-sm" data-action="accept-ticket" data-id="${esc(t.id)}">立即接单</button>
+                  ` : `
+                    <button type="button" class="btn btn-primary btn-sm" data-action="toggle-complete" data-id="${esc(t.id)}">
+                      ${showComplete ? "收起" : "确认完工"}
+                    </button>
+                  `}
+                </div>
+              </div>
+            ` : `
+              <div class="wx-card-foot">
+                ${statusMarkup(t)}
+                <span class="wx-time">处理完成 · 已通知报修窗口</span>
+              </div>
+            `}
+
+            ${showTransfer ? `
+              <div class="wx-inline-panel">
+                <select class="select select-compact" id="transfer-select-${esc(t.id)}" style="flex:1; min-width:160px;">
+                  ${MAINTAINERS.filter(m => m.id !== t.assigneeId).map(m => `
+                    <option value="${esc(m.id)}" ${m.id === t.backupId ? "selected" : ""}>
+                      ${esc(m.name)}（${esc(m.role)}）${m.id === t.backupId ? "· 推荐备选" : ""}
+                    </option>
+                  `).join("")}
+                </select>
+                <button type="button" class="btn btn-primary btn-sm" data-action="confirm-transfer" data-id="${esc(t.id)}">确认转单并微信推送</button>
+              </div>
+            ` : ""}
+
+            ${showComplete ? `
+              <div class="wx-inline-panel">
+                <input type="text" class="input select-compact" id="complete-note-${esc(t.id)}" placeholder="填写处理结果（选填，例如：已更换耗材并测试正常）" style="flex:1; min-width:190px;">
+                <button type="button" class="btn btn-wechat btn-sm" data-action="confirm-complete" data-id="${esc(t.id)}">提交完工</button>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      }
+
+      // =========================
+      // VIEW 3: 管理员兜底与分区设置
+      // =========================
+      function renderAdminView() {
+        const overdueTickets = state.tickets.filter(isOverdue);
+
+        const escalationHtml = overdueTickets.length > 0 ? `
+          <section class="escalation-panel" aria-label="10分钟无人响应电话督办">
+            <div class="escalation-head">
+              <h2 class="escalation-title">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                  <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                </svg>
+                10 分钟无人响应 · 需立即电话督办（<span class="num">${overdueTickets.length}</span> 单）
+              </h2>
+            </div>
+            ${overdueTickets.map(t => {
+              const zone = getZone(t.zoneId);
+              const cat = getCategory(t.categoryId);
+              const primaryM = getMaintainer(t.assigneeId);
+              const backupM = getMaintainer(t.backupId);
+              const showReassign = ui.adminReassignTicketId === t.id;
+
+              return `
+                <div class="escalation-item">
+                  <div class="escalation-meta">
+                    <span class="escalation-loc">${esc(t.id)} · ${esc(zone.short)} ${esc(t.spot)} · ${esc(cat.name)}</span>
+                    <span class="escalation-wait">已无人响应 ${getElapsedMinutes(t)} 分钟</span>
+                  </div>
+                  <p class="escalation-desc">报修人：${esc(t.reporterName)} · 现象：${esc(t.description)}</p>
+
+                  <div class="phone-grid">
+                    <div class="phone-item is-primary">
+                      <div>
+                        <div class="phone-role">未响应主维护人</div>
+                        <div class="phone-person">${esc(primaryM.name)}</div>
+                      </div>
+                      <a class="tel-link" href="tel:${esc(primaryM.phone)}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        ${esc(formatPhone(primaryM.phone))}
+                      </a>
+                    </div>
+                    <div class="phone-item">
+                      <div>
+                        <div class="phone-role">备选兜底维护人</div>
+                        <div class="phone-person">${esc(backupM.name)}</div>
+                      </div>
+                      <a class="tel-link" href="tel:${esc(backupM.phone)}">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                        ${esc(formatPhone(backupM.phone))}
+                      </a>
+                    </div>
+                  </div>
+
+                  <div class="escalation-actions">
+                    <div>
+                      ${t.phoneLoggedAt
+                        ? `<span class="escalation-note">已于 <span class="num">${esc(formatClock(t.phoneLoggedAt))}</span> 完成电话督办留痕</span>`
+                        : `<span style="font-size: var(--text-sm); color: var(--text-muted);">点击号码可直接调起手机拨号</span>`
+                      }
+                    </div>
+                    <div class="actions-end">
+                      <button type="button" class="btn btn-outline btn-sm" data-action="log-phone-call" data-id="${esc(t.id)}">
+                        ${t.phoneLoggedAt ? "再次电话留痕" : "已电话通知留痕"}
+                      </button>
+                      <button type="button" class="btn btn-danger btn-sm" data-action="toggle-admin-reassign" data-id="${esc(t.id)}">
+                        ${showReassign ? "取消改派" : "电话不通立即改派"}
+                      </button>
+                    </div>
+                  </div>
+
+                  ${showReassign ? `
+                    <div style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                      <select class="select select-compact" id="admin-reassign-select-${esc(t.id)}" style="flex:1; min-width:190px;">
+                        ${MAINTAINERS.filter(m => m.id !== t.assigneeId).map(m => `
+                          <option value="${esc(m.id)}" ${m.id === t.backupId ? "selected" : ""}>
+                            改派给：${esc(m.name)}（${esc(formatPhone(m.phone))}）${m.id === t.backupId ? "· 备选人" : ""}
+                          </option>
+                        `).join("")}
+                      </select>
+                      <button type="button" class="btn btn-primary btn-sm" data-action="confirm-admin-reassign" data-id="${esc(t.id)}">确认改派并微信通知</button>
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            }).join("")}
+          </section>
+        ` : `
+          <div class="calm-bar">
+            <span>当前无超过 10 分钟未响应工单，大厅报修响应正常。</span>
+            <button type="button" class="btn btn-outline btn-sm" data-action="jump-report">去窗口视角模拟新报修</button>
+          </div>
+        `;
+
+        let tabContentHtml = "";
+        if (ui.adminTab === "ledger") {
+          tabContentHtml = renderAdminLedger();
+        } else if (ui.adminTab === "matrix") {
+          tabContentHtml = renderAdminMatrix();
+        } else {
+          tabContentHtml = renderAdminStaff();
+        }
+
+        return `
+          <div class="view-header">
+            <h1>管理员兜底与分区设置</h1>
+            <p>超时未响应自动置顶电话督办，实时维护分区派单矩阵与窗口人员绑定关系。</p>
+          </div>
+
+          ${escalationHtml}
+
+          <div class="subtabs" role="tablist" aria-label="管理后台标签">
+            <button type="button" class="subtab" role="tab" data-action="set-admin-tab" data-tab="ledger" aria-selected="${ui.adminTab === "ledger"}">
+              全部工单台账（<span class="num">${state.tickets.length}</span>）
+            </button>
+            <button type="button" class="subtab" role="tab" data-action="set-admin-tab" data-tab="matrix" aria-selected="${ui.adminTab === "matrix"}">
+              分区 × 5大设施派单矩阵
+            </button>
+            <button type="button" class="subtab" role="tab" data-action="set-admin-tab" data-tab="staff" aria-selected="${ui.adminTab === "staff"}">
+              窗口人员账号绑定表（<span class="num">${state.staffList.length}</span>）
+            </button>
+          </div>
+
+          ${tabContentHtml}
+        `;
+      }
+
+      function renderAdminLedger() {
+        const pendingCnt = state.tickets.filter(t => t.status === "pending").length;
+        const progressCnt = state.tickets.filter(t => t.status === "in_progress").length;
+        const doneCnt = state.tickets.filter(t => t.status === "done").length;
+
+        const filtered = state.tickets.filter(t => {
+          if (ui.adminLedgerFilter === "all") return true;
+          if (ui.adminLedgerFilter === "overdue") return isOverdue(t);
+          return t.status === ui.adminLedgerFilter;
+        }).slice().sort((a, b) => b.createdAt - a.createdAt);
+
+        return `
+          <section class="sheet">
+            <div class="ledger-toolbar">
+              <div class="ledger-stats">
+                待接单 <strong>${pendingCnt}</strong> · 处理中 <strong>${progressCnt}</strong> · 已完工 <strong>${doneCnt}</strong>
+              </div>
+              <select id="admin-ledger-filter" class="select select-compact" style="width:auto; min-width:140px;">
+                <option value="all" ${ui.adminLedgerFilter === "all" ? "selected" : ""}>全部状态</option>
+                <option value="overdue" ${ui.adminLedgerFilter === "overdue" ? "selected" : ""}>超时未响应</option>
+                <option value="pending" ${ui.adminLedgerFilter === "pending" ? "selected" : ""}>待接单</option>
+                <option value="in_progress" ${ui.adminLedgerFilter === "in_progress" ? "selected" : ""}>处理中</option>
+                <option value="done" ${ui.adminLedgerFilter === "done" ? "selected" : ""}>已完工</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>工单 / 时间</th>
+                    <th>位置与故障</th>
+                    <th>当前维护人</th>
+                    <th>状态</th>
+                    <th>留痕与操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${filtered.length === 0 ? `
+                    <tr><td colspan="5" class="empty-state">暂无符合筛选条件的工单。</td></tr>
+                  ` : filtered.map(t => {
+                    const zone = getZone(t.zoneId);
+                    const cat = getCategory(t.categoryId);
+                    const m = getMaintainer(t.assigneeId);
+                    return `
+                      <tr>
+                        <td class="num">
+                          <div style="font-weight:600; color:var(--text);">${esc(t.id)}</div>
+                          <div style="color:var(--text-muted);">${esc(formatRelative(t))}</div>
+                        </td>
+                        <td>
+                          <div style="font-weight:600; color:var(--text);">${esc(zone.short)} · ${esc(t.spot)}</div>
+                          <div style="color:var(--text-secondary);">${esc(cat.name)}：${esc(t.description)}</div>
+                        </td>
+                        <td>
+                          <div style="font-weight:500;">${esc(m.name)}</div>
+                          <a class="num" href="tel:${esc(m.phone)}">${esc(formatPhone(m.phone))}</a>
+                        </td>
+                        <td>${statusMarkup(t)}</td>
+                        <td>
+                          ${t.phoneLoggedAt ? `<div style="color:var(--wechat-text); margin-bottom:4px;">已电话督办（${esc(formatClock(t.phoneLoggedAt))}）</div>` : ""}
+                          ${t.status === "pending" && !isOverdue(t) ? `
+                            <button type="button" class="btn btn-outline btn-sm" data-action="simulate-timeout" data-id="${esc(t.id)}">模拟超时</button>
+                          ` : ""}
+                          ${t.status === "done" && t.completedNote ? `<div style="color:var(--text-secondary);">${esc(t.completedNote)}</div>` : ""}
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderAdminMatrix() {
+        return `
+          <section class="sheet">
+            <div class="ledger-toolbar">
+              <div class="ledger-stats">修改任意单元格的「主/备」维护人后，窗口报修页将立即按新规则自动派单。</div>
+            </div>
+            <div class="table-wrap">
+              <table class="matrix-table">
+                <thead>
+                  <tr>
+                    <th>大厅分区</th>
+                    ${CATEGORIES.map(c => `<th>${esc(c.name)}</th>`).join("")}
+                  </tr>
+                </thead>
+                <tbody>
+                  ${ZONES.map(z => `
+                    <tr>
+                      <td>
+                        <div style="font-weight:600; color:var(--text);">${esc(z.short)}</div>
+                        <div style="color:var(--text-muted); font-size:var(--text-sm);">${esc(z.id)}</div>
+                      </td>
+                      ${CATEGORIES.map(c => {
+                        const cell = getRule(z.id, c.id);
+                        return `
+                          <td>
+                            <div class="matrix-cell">
+                              <div class="matrix-cell-row">
+                                <span class="matrix-tag">主</span>
+                                <select class="select select-compact matrix-select" data-zone="${esc(z.id)}" data-cat="${esc(c.id)}" data-role="primaryId" aria-label="${esc(z.short)} ${esc(c.name)} 主维护人">
+                                  ${MAINTAINERS.map(m => `<option value="${esc(m.id)}" ${m.id === cell.primaryId ? "selected" : ""}>${esc(m.name)}</option>`).join("")}
+                                </select>
+                              </div>
+                              <div class="matrix-cell-row">
+                                <span class="matrix-tag">备</span>
+                                <select class="select select-compact matrix-select" data-zone="${esc(z.id)}" data-cat="${esc(c.id)}" data-role="backupId" aria-label="${esc(z.short)} ${esc(c.name)} 备选人">
+                                  ${MAINTAINERS.map(m => `<option value="${esc(m.id)}" ${m.id === cell.backupId ? "selected" : ""}>${esc(m.name)}</option>`).join("")}
+                                </select>
+                              </div>
+                            </div>
+                          </td>
+                        `;
+                      }).join("")}
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderAdminStaff() {
+        return `
+          <section class="sheet">
+            <div class="ledger-toolbar">
+              <div class="ledger-stats">窗口人员只需绑定一次分区与窗口号，报修时自动带出；此处调整实时同步至窗口端。</div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>姓名</th>
+                    <th>绑定大厅分区</th>
+                    <th>窗口号</th>
+                    <th>联系电话</th>
+                    <th>操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${state.staffList.map(s => `
+                    <tr>
+                      <td style="font-weight:600; white-space:nowrap;">
+                        ${esc(s.name)}${s.id === state.currentStaffId ? ' <span style="color:var(--accent); font-weight:500;">(当前)</span>' : ""}
+                      </td>
+                      <td>
+                        <select class="select select-compact staff-zone-edit" data-staff="${esc(s.id)}" aria-label="${esc(s.name)} 所属分区">
+                          ${ZONES.filter(z => z.id !== "PUB").map(z => `
+                            <option value="${esc(z.id)}" ${z.id === s.zoneId ? "selected" : ""}>${esc(z.name)}</option>
+                          `).join("")}
+                        </select>
+                      </td>
+                      <td>
+                        <input type="text" class="input select-compact staff-win-edit" data-staff="${esc(s.id)}" value="${esc(s.windowNo)}" aria-label="${esc(s.name)} 窗口号" style="min-width:104px;">
+                      </td>
+                      <td class="num" style="white-space:nowrap;">${esc(formatPhone(s.phone))}</td>
+                      <td style="white-space:nowrap;">
+                        ${state.staffList.length > 1 ? `
+                          <button type="button" class="btn btn-ghost btn-sm" style="color:var(--danger);" data-action="delete-staff" data-staff="${esc(s.id)}">移除</button>
+                        ` : `<span style="color:var(--text-muted);">保留</span>`}
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+
+            <form class="inline-add-bar" id="admin-add-staff-form">
+              <div style="font-size:var(--text-sm); font-weight:600; margin-bottom:10px; color:var(--text);">新增窗口人员绑定</div>
+              <div class="inline-add-grid">
+                <div>
+                  <input type="text" id="new-staff-name" class="input select-compact" required placeholder="姓名">
+                </div>
+                <div>
+                  <select id="new-staff-zone" class="select select-compact">
+                    ${ZONES.filter(z => z.id !== "PUB").map(z => `<option value="${esc(z.id)}">${esc(z.name)}</option>`).join("")}
+                  </select>
+                </div>
+                <div>
+                  <input type="text" id="new-staff-win" class="input select-compact" required placeholder="窗口号(如A10)">
+                </div>
+                <div>
+                  <input type="tel" id="new-staff-phone" class="input select-compact num" required placeholder="手机号">
+                </div>
+                <div>
+                  <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">添加绑定</button>
+                </div>
+              </div>
+            </form>
+          </section>
+        `;
+      }
+
+      // =========================
+      // RENDER & EVENTS
+      // =========================
+      function render() {
+        updateNavBadges();
+        const stage = document.getElementById("app-stage");
+        if (ui.view === "report") {
+          stage.innerHTML = renderReportView();
+        } else if (ui.view === "ops") {
+          stage.innerHTML = renderOpsView();
+        } else {
+          stage.innerHTML = renderAdminView();
+        }
+      }
+
+      // Top navigation
+      document.querySelectorAll(".view-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          ui.view = btn.dataset.view;
+          render();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        });
+      });
+
+      // Reset demo
+      document.getElementById("btn-reset-demo").addEventListener("click", () => {
+        state = createDefaultState();
+        saveState();
+        ui.reportStep = 1;
+        ui.locationType = "window";
+        ui.customWindowNo = "";
+        ui.publicSpotCustom = "";
+        ui.description = "";
+        ui.urgent = false;
+        ui.lastSubmittedId = null;
+        ui.opsTransferTicketId = null;
+        ui.opsCompleteTicketId = null;
+        ui.adminReassignTicketId = null;
+        render();
+        showToast("已恢复初始演示数据");
+      });
+
+      // Delegated clicks inside stage
+      const stageEl = document.getElementById("app-stage");
+
+      stageEl.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+
+        if (action === "toggle-account-switch") {
+          if (ui.accountDrawerOpen && ui.accountMode === "switch") {
+            ui.accountDrawerOpen = false;
+          } else {
+            ui.accountDrawerOpen = true;
+            ui.accountMode = "switch";
+          }
+          render();
+        } else if (action === "open-bind-form") {
+          ui.accountDrawerOpen = true;
+          ui.accountMode = "bind";
+          render();
+        } else if (action === "cancel-bind-form") {
+          ui.accountMode = "switch";
+          render();
+        } else if (action === "close-account-drawer") {
+          ui.accountDrawerOpen = false;
+          render();
+        } else if (action === "save-as-new-staff") {
+          const name = (document.getElementById("bind-name")?.value || "").trim();
+          const phone = (document.getElementById("bind-phone")?.value || "").trim();
+          const zoneId = document.getElementById("bind-zone")?.value || "1F-A";
+          const windowNo = (document.getElementById("bind-window")?.value || "").trim();
+          if (!name || !windowNo) {
+            showToast("请填写姓名和窗口号");
+            return;
+          }
+          const newId = "s" + Date.now();
+          state.staffList.push({ id: newId, name, phone: phone || "13900000000", zoneId, windowNo });
+          state.currentStaffId = newId;
+          ui.customWindowNo = "";
+          ui.accountDrawerOpen = false;
+          saveState();
+          render();
+          showToast("已绑定新窗口账号：" + name);
+        } else if (action === "set-loc-type") {
+          ui.locationType = btn.dataset.value;
+          render();
+        } else if (action === "pick-public-spot") {
+          ui.publicSpot = btn.dataset.spot;
+          ui.publicSpotCustom = "";
+          render();
+        } else if (action === "go-step") {
+          ui.reportStep = Number(btn.dataset.step);
+          render();
+        } else if (action === "pick-cat") {
+          ui.selectedCatId = btn.dataset.cat;
+          render();
+        } else if (action === "append-note") {
+          const note = btn.dataset.note;
+          if (!ui.description.includes(note)) {
+            ui.description = ui.description ? ui.description.replace(/[，,。；;]*$/, "") + "，" + note : note;
+          }
+          render();
+        } else if (action === "submit-ticket") {
+          const staff = getCurrentStaff();
+          const zoneId = getActiveReportZoneId();
+          const spot = getActiveReportSpot();
+          const cat = getCategory(ui.selectedCatId);
+          const rule = getRule(zoneId, ui.selectedCatId);
+          const primaryM = getMaintainer(rule.primaryId);
+          const desc = (ui.description || "").trim() || (cat.name + "异常，需现场排查处理");
+          const seq = String(state.ticketSeq++).padStart(3, "0");
+          const ticketId = "BX-1216-" + seq;
+
+          const newTicket = {
+            id: ticketId,
+            createdAt: Date.now(),
+            waitOverrideMins: null,
+            status: "pending",
+            urgent: !!ui.urgent,
+            zoneId,
+            spot,
+            categoryId: ui.selectedCatId,
+            description: desc,
+            reporterName: staff.name,
+            reporterPhone: staff.phone,
+            assigneeId: rule.primaryId,
+            backupId: rule.backupId,
+            phoneLoggedAt: null,
+            completedNote: "",
+            logs: ["已按「" + getZone(zoneId).short + " × " + cat.name + "」微信定向推送给 " + primaryM.name]
+          };
+
+          state.tickets.unshift(newTicket);
+          ui.lastSubmittedId = ticketId;
+          ui.reportStep = 4;
+          ui.description = "";
+          ui.urgent = false;
+          ui.customWindowNo = "";
+          saveState();
+          render();
+          showToast("报修成功，已微信推送给 " + primaryM.name);
+        } else if (action === "simulate-timeout") {
+          const t = state.tickets.find(x => x.id === btn.dataset.id);
+          if (t && t.status === "pending") {
+            t.waitOverrideMins = 11;
+            t.logs.push("已超 10 分钟无人响应，系统自动置顶至管理员电话督办");
+            saveState();
+            render();
+            showToast("已模拟 10 分钟无人响应，管理员端已触发督办");
+          }
+        } else if (action === "new-report") {
+          ui.reportStep = 1;
+          ui.lastSubmittedId = null;
+          render();
+        } else if (action === "jump-admin") {
+          ui.view = "admin";
+          ui.adminTab = "ledger";
+          render();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        } else if (action === "jump-ops") {
+          ui.view = "ops";
+          ui.opsFilter = "active";
+          if (btn.dataset.maintainer) {
+            ui.opsMaintainerId = btn.dataset.maintainer;
+          }
+          render();
+          window.scrollTo({ top: 0, behavior: "instant" });
+        } else if (action === "jump-report") {
+          ui.view = "report";
+          ui.reportStep = 1;
+          render();
+        } else if (action === "set-ops-filter") {
+          ui.opsFilter = btn.dataset.value;
+          ui.opsTransferTicketId = null;
+          ui.opsCompleteTicketId = null;
+          render();
+        } else if (action === "accept-ticket") {
+          const t = state.tickets.find(x => x.id === btn.dataset.id);
+          if (t) {
+            const m = getMaintainer(t.assigneeId);
+            t.status = "in_progress";
+            t.waitOverrideMins = null;
+            t.logs.push(m.name + " 已微信接单，正前往现场处理");
+            saveState();
+            render();
+            showToast(m.name + " 已接单处理");
+          }
+        } else if (action === "toggle-transfer") {
+          ui.opsTransferTicketId = ui.opsTransferTicketId === btn.dataset.id ? null : btn.dataset.id;
+          ui.opsCompleteTicketId = null;
+          render();
+        } else if (action === "confirm-transfer") {
+          const id = btn.dataset.id;
+          const select = document.getElementById("transfer-select-" + id);
+          const t = state.tickets.find(x => x.id === id);
+          if (t && select) {
+            const fromM = getMaintainer(t.assigneeId);
+            const toM = getMaintainer(select.value);
+            t.assigneeId = toM.id;
+            t.status = "pending";
+            t.createdAt = Date.now();
+            t.waitOverrideMins = null;
+            t.logs.push(fromM.name + " 转单给 " + toM.name + "，已重新微信定向推送");
+            ui.opsTransferTicketId = null;
+            saveState();
+            render();
+            showToast("已转给 " + toM.name + " 并推送微信提醒");
+          }
+        } else if (action === "toggle-complete") {
+          ui.opsCompleteTicketId = ui.opsCompleteTicketId === btn.dataset.id ? null : btn.dataset.id;
+          ui.opsTransferTicketId = null;
+          render();
+        } else if (action === "confirm-complete") {
+          const id = btn.dataset.id;
+          const noteEl = document.getElementById("complete-note-" + id);
+          const t = state.tickets.find(x => x.id === id);
+          if (t) {
+            const m = getMaintainer(t.assigneeId);
+            const note = (noteEl?.value || "").trim() || "现场排查修复完成，设备运行正常";
+            t.status = "done";
+            t.waitOverrideMins = null;
+            t.completedNote = note;
+            t.logs.push(m.name + " 确认完工：" + note);
+            ui.opsCompleteTicketId = null;
+            saveState();
+            render();
+            showToast("工单 " + t.id + " 已确认完工");
+          }
+        } else if (action === "log-phone-call") {
+          const t = state.tickets.find(x => x.id === btn.dataset.id);
+          if (t) {
+            const m = getMaintainer(t.assigneeId);
+            t.phoneLoggedAt = Date.now();
+            t.logs.push("管理员于 " + formatClock(t.phoneLoggedAt) + " 电话督办 " + m.name + " 并留痕");
+            saveState();
+            render();
+            showToast("已记录电话督办留痕");
+          }
+        } else if (action === "toggle-admin-reassign") {
+          ui.adminReassignTicketId = ui.adminReassignTicketId === btn.dataset.id ? null : btn.dataset.id;
+          render();
+        } else if (action === "confirm-admin-reassign") {
+          const id = btn.dataset.id;
+          const select = document.getElementById("admin-reassign-select-" + id);
+          const t = state.tickets.find(x => x.id === id);
+          if (t && select) {
+            const oldM = getMaintainer(t.assigneeId);
+            const newM = getMaintainer(select.value);
+            t.assigneeId = newM.id;
+            t.status = "pending";
+            t.createdAt = Date.now();
+            t.waitOverrideMins = null;
+            t.logs.push("原维护人 " + oldM.name + " 电话不通，管理员立即改派给 " + newM.name + " 并微信推送");
+            ui.adminReassignTicketId = null;
+            saveState();
+            render();
+            showToast("已改派给 " + newM.name + " 并重新推送微信");
+          }
+        } else if (action === "set-admin-tab") {
+          ui.adminTab = btn.dataset.tab;
+          render();
+        } else if (action === "delete-staff") {
+          const sid = btn.dataset.staff;
+          if (state.staffList.length <= 1) return;
+          state.staffList = state.staffList.filter(s => s.id !== sid);
+          if (state.currentStaffId === sid) {
+            state.currentStaffId = state.staffList[0].id;
+          }
+          saveState();
+          render();
+          showToast("已移除该窗口人员绑定");
+        }
+      });
+
+      // Delegated input & change handlers
+      stageEl.addEventListener("input", (e) => {
+        const el = e.target;
+        if (el.id === "temp-window-input") {
+          ui.customWindowNo = el.value;
+        } else if (el.id === "public-spot-input") {
+          ui.publicSpotCustom = el.value;
+        } else if (el.id === "desc-textarea") {
+          ui.description = el.value;
+        }
+      });
+
+      stageEl.addEventListener("change", (e) => {
+        const el = e.target;
+        if (el.id === "switch-staff-select") {
+          state.currentStaffId = el.value;
+          ui.customWindowNo = "";
+          saveState();
+          render();
+          showToast("已切换账号：" + getCurrentStaff().name);
+        } else if (el.id === "urgent-checkbox") {
+          ui.urgent = el.checked;
+        } else if (el.id === "ops-maintainer-select") {
+          ui.opsMaintainerId = el.value;
+          ui.opsTransferTicketId = null;
+          ui.opsCompleteTicketId = null;
+          render();
+        } else if (el.id === "admin-ledger-filter") {
+          ui.adminLedgerFilter = el.value;
+          render();
+        } else if (el.classList.contains("matrix-select")) {
+          const z = el.dataset.zone;
+          const c = el.dataset.cat;
+          const role = el.dataset.role;
+          const otherRole = role === "primaryId" ? "backupId" : "primaryId";
+          if (state.matrix[z] && state.matrix[z][c]) {
+            const prevVal = state.matrix[z][c][role];
+            state.matrix[z][c][role] = el.value;
+            if (state.matrix[z][c][otherRole] === el.value) {
+              state.matrix[z][c][otherRole] = prevVal;
+              render();
+            }
+            saveState();
+            const m = getMaintainer(el.value);
+            showToast("派单规则已生效：" + getZone(z).short + " × " + getCategory(c).name + " → " + (role === "primaryId" ? "主" : "备") + "：" + m.name);
+          }
+        } else if (el.classList.contains("staff-zone-edit")) {
+          const s = state.staffList.find(x => x.id === el.dataset.staff);
+          if (s) {
+            s.zoneId = el.value;
+            saveState();
+            showToast("已更新 " + s.name + " 所属分区");
+          }
+        } else if (el.classList.contains("staff-win-edit")) {
+          const s = state.staffList.find(x => x.id === el.dataset.staff);
+          const val = el.value.trim();
+          if (s && val) {
+            s.windowNo = val;
+            saveState();
+            showToast("已更新 " + s.name + " 窗口号为 " + val);
+          }
+        }
+      });
+
+      // Delegated form submissions
+      stageEl.addEventListener("submit", (e) => {
+        if (e.target.id === "bind-staff-form") {
+          e.preventDefault();
+          const staff = getCurrentStaff();
+          const name = (document.getElementById("bind-name")?.value || "").trim();
+          const phone = (document.getElementById("bind-phone")?.value || "").trim();
+          const zoneId = document.getElementById("bind-zone")?.value || staff.zoneId;
+          const windowNo = (document.getElementById("bind-window")?.value || "").trim();
+          if (!name || !windowNo) {
+            showToast("请填写姓名和窗口号");
+            return;
+          }
+          staff.name = name;
+          staff.phone = phone || staff.phone;
+          staff.zoneId = zoneId;
+          staff.windowNo = windowNo;
+          ui.customWindowNo = "";
+          ui.accountDrawerOpen = false;
+          saveState();
+          render();
+          showToast("窗口账号绑定已更新");
+        } else if (e.target.id === "admin-add-staff-form") {
+          e.preventDefault();
+          const name = (document.getElementById("new-staff-name")?.value || "").trim();
+          const zoneId = document.getElementById("new-staff-zone")?.value || "1F-A";
+          const windowNo = (document.getElementById("new-staff-win")?.value || "").trim();
+          const phone = (document.getElementById("new-staff-phone")?.value || "").trim();
+          if (!name || !windowNo) {
+            showToast("请填写姓名与窗口号");
+            return;
+          }
+          state.staffList.push({
+            id: "s" + Date.now(),
+            name,
+            zoneId,
+            windowNo,
+            phone: phone || "13900000000"
+          });
+          saveState();
+          render();
+          showToast("已新增窗口绑定：" + name + " · " + windowNo);
+        }
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
